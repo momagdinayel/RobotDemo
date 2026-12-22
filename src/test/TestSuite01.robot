@@ -11,6 +11,8 @@ Default Tags    sanity
 *** Variables ***
 #ScalarVariables
 ${URL}  https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
+# Browser used by the Selenium tests. Override with e.g. -v BROWSER:chrome or -v BROWSER:headlesschrome
+${BROWSER}  chrome
 #ListVariables
 @{Credentials}  Admin   admin123
 #DictionaryVariables
@@ -26,7 +28,7 @@ MyThirdTest
     Log    Hello Third...
 
 FirstSeleniumTest
-    Open Browser    https://google.com      chrome
+    Open Browser    https://google.com      ${BROWSER}
     Set Browser Implicit Wait    2
     Input Text    name=q                    Automation Step by Step
     Press Keys      name=q      ESCAPE
@@ -37,21 +39,21 @@ FirstSeleniumTest
 
 SamleLoginTest
     [Documentation]     This is simple login test
-    Open Browser        ${URL}
+    Open Browser        ${URL}    ${BROWSER}
     Set Browser Implicit Wait    3
     LoginNow
-    Click Element       xpath=//header/div[1]/div[2]//ul/li/span
+    Click Element       xpath=//header/div[1]/div[3]//ul/li/span
     Click Element       link=Logout
     Sleep    2
     Close Browser
     Log                 Test Completed..!
     #EnvironmentVariables
-    Log    This test was executed by %{username} on %{os}
+    Log    This test was executed by %{USERNAME=%{USER=unknown}} on %{OS=${{platform.system()}}}
 
 
 
 *** Keywords ***
 LoginNow
-    Input Text          name=username    @{Credentials}[0]
-    Input Password      name=password    &{LoginData}[password]
+    Input Text          name=username    ${Credentials}[0]
+    Input Password      name=password    ${LoginData}[password]
     Click Button        xpath=//div[3]/button
